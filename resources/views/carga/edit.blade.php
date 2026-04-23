@@ -109,10 +109,10 @@
 <script>
 function editCargaForm() {
     return {
-        grupos: @json($grupos->map(fn($grupo) => ['id' => $grupo->id, 'grado' => $grupo->grado, 'letra' => $grupo->letra, 'carrera_nombre' => $grupo->carrera->nombre ?? ''])),
-        docentes: @json($docentes->map(fn($docente) => ['id' => $docente->id, 'nombre' => trim($docente->name . ' ' . $docente->apellido_paterno . ' ' . $docente->apellido_materno)])),
-        selectedGroups: @json(old('grupos', $carga->grupos->pluck('id')->toArray())),
-        selectedDocentes: @json(old('docentes', $carga->docentes->pluck('id')->toArray())),
+        grupos: @json($gruposJs),
+        docentes: @json($docentesJs),
+        selectedGroups: @json($selectedGroups),
+        selectedDocentes: @json($selectedDocentes),
     };
 }
 </script>

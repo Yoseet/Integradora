@@ -33,12 +33,59 @@ class CargaController extends Controller
     {
         $periodos = Periodo::orderByDesc('anio')->orderByDesc('nombre')->get();
         $materias = Materia::with('carreras')->orderBy('grado')->orderBy('nombre')->get();
-        $grupos = Grupo::orderBy('grado')->orderBy('letra')->get();
+        $grupos = Grupo::with('carrera')->orderBy('grado')->orderBy('letra')->get();
         $docentes = $this->docentesDisponibles();
         $existingCargaPairs = Carga::select(['materia_id', 'periodo_id'])->get()
-            ->map(fn ($item) => ['materia_id' => $item->materia_id, 'periodo_id' => $item->periodo_id]);
+            ->map(function ($item) {
+                return ['materia_id' => $item->materia_id, 'periodo_id' => $item->periodo_id];
+            });
 
-        return view('carga.create', compact('periodos', 'materias', 'grupos', 'docentes', 'existingCargaPairs'));
+        $periodosJs = $periodos->map(function ($periodo) {
+            return ['id' => $periodo->id, 'nombre' => $periodo->nombre, 'anio' => $periodo->anio];
+        });
+
+        $materiasJs = $materias->map(function ($materia) {
+            return [
+                'id' => $materia->id,
+                'nombre' => $materia->nombre,
+                'grado' => $materia->grado,
+                'carreras' => $materia->carreras->map(function ($carrera) {
+                    return ['id' => $carrera->id, 'nombre' => $carrera->nombre];
+                })->toArray(),
+            ];
+        });
+
+        $gruposJs = $grupos->map(function ($grupo) {
+            return [
+                'id' => $grupo->id,
+                'grado' => $grupo->grado,
+                'letra' => $grupo->letra,
+                'carrera_id' => $grupo->carrera_id,
+                'carrera_nombre' => $grupo->carrera?->nombre ?? '',
+            ];
+        });
+
+        $docentesJs = $docentes->map(function ($docente) {
+            return [
+                'id' => $docente->id,
+                'nombre' => trim($docente->name . ' ' . $docente->apellido_paterno . ' ' . $docente->apellido_materno),
+            ];
+        });
+
+        $gradosPorPeriodo = [
+            'Enero-Abril' => [2, 5, 8, 11],
+            'Mayo-Agosto' => [3, 6, 9],
+            'Septiembre-Diciembre' => [1, 4, 7, 10],
+        ];
+
+        return view('carga.create', compact(
+            'periodosJs',
+            'materiasJs',
+            'gruposJs',
+            'docentesJs',
+            'existingCargaPairs',
+            'gradosPorPeriodo'
+        ));
     }
 
     /**
@@ -102,7 +149,8 @@ class CargaController extends Controller
     {
         $carga->load(['materia.carreras', 'periodo', 'grupos', 'docentes']);
 
-        $grupos = Grupo::where('grado', $carga->materia->grado)
+        $grupos = Grupo::with('carrera')
+            ->where('grado', $carga->materia->grado)
             ->whereIn('carrera_id', $carga->materia->carreras->pluck('id'))
             ->orderBy('grado')
             ->orderBy('letra')
@@ -110,7 +158,26 @@ class CargaController extends Controller
 
         $docentes = $this->docentesDisponibles();
 
-        return view('carga.edit', compact('carga', 'grupos', 'docentes'));
+        $gruposJs = $grupos->map(function ($grupo) {
+            return [
+                'id' => $grupo->id,
+                'grado' => $grupo->grado,
+                'letra' => $grupo->letra,
+                'carrera_nombre' => $grupo->carrera?->nombre ?? '',
+            ];
+        });
+
+        $docentesJs = $docentes->map(function ($docente) {
+            return [
+                'id' => $docente->id,
+                'nombre' => trim($docente->name . ' ' . $docente->apellido_paterno . ' ' . $docente->apellido_materno),
+            ];
+        });
+
+        $selectedGroups = old('grupos', $carga->grupos->pluck('id')->toArray());
+        $selectedDocentes = old('docentes', $carga->docentes->pluck('id')->toArray());
+
+        return view('carga.edit', compact('carga', 'gruposJs', 'docentesJs', 'selectedGroups', 'selectedDocentes'));
     }
 
     /**
