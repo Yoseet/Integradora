@@ -15,6 +15,7 @@ return new class extends Migration
         $table->id();
         $table->string('nombre');
         $table->string('codigo')->nullable();
+        $table->unsignedTinyInteger('grado');
         $table->timestamps();
     });
 

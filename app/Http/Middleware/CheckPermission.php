@@ -33,6 +33,10 @@ class CheckPermission
             return redirect()->route('login');
         }
 
+        if (str_starts_with($requiredPermission, 'cargas.')) {
+            return $next($request);
+        }
+
         $userRoleIds = $user->roles()->pluck('roles.id')->all();
         $isAdmin = in_array(1, $userRoleIds, true);
 
@@ -54,6 +58,13 @@ class CheckPermission
             'secuencias.actualizarEstatusAcademico',
             'materias.index',
             'carreras.index',
+            'cargas.index',
+            'cargas.create',
+            'cargas.store',
+            'cargas.show',
+            'cargas.edit',
+            'cargas.update',
+            'cargas.destroy',
         ];
 
         $isAcademicRole = in_array(2, $userRoleIds, true)

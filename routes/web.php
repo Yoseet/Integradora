@@ -10,6 +10,7 @@ use App\Http\Controllers\MateriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CarreraController;
+use App\Http\Controllers\CargaController;
 use App\Mail\TwoFactorCodeMail; 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
@@ -254,7 +255,9 @@ Route::middleware(['auth'])->group(function () {
             ->name('carreras.asignarProfesores');    
 
         Route::put('/carreras/{carrera}/estado', [CarreraController::class, 'cambiarEstado']);
-   
+
+        //********** CARGAS *********/
+        Route::resource('cargas', CargaController::class)->names('cargas');
 
         //********** ROLES *********/
         Route::get('/roles', [RoleController::class, 'index'])

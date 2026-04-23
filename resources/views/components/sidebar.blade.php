@@ -5,6 +5,7 @@
     $isAcademicRole = in_array(2, $roleIds, true)
         || in_array(3, $roleIds, true)
         || in_array(4, $roleIds, true);
+    $isDirector = in_array(2, $roleIds, true);
 
     $currentRoute = request()->routeIs('*') ? request()->route()->getName() : '';
 
@@ -53,6 +54,18 @@
             <i class="fas fa-book-open text-lg"></i>
         </div>
         <span class="font-medium tracking-wide">Materias</span>
+    </a>
+    @endif
+
+    {{-- Cargas --}}
+    @if($isDirector)
+    <a href="{{ route('cargas.index') }}" 
+       class="flex items-center gap-4 px-4 py-2.5 rounded-lg transition-all duration-300 ease-in-out {{ isActive('cargas.index', $currentRoute, $activeBase, $inactiveBase) }}"
+       title="Gestión de Cargas Académicas">
+        <div class="w-6 text-center">
+            <i class="fas fa-chalkboard-teacher text-lg"></i>
+        </div>
+        <span class="font-medium tracking-wide">Cargas</span>
     </a>
     @endif
 
